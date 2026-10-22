@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Casona Chitagá · Menú</title>
+  <meta name="description" content="Menú digital de Casona Chitagá. Elige tus platos y pide desde tu mesa por WhatsApp.">
+  <meta name="theme-color" content="#0a0a0a">
+  <link rel="icon" href="assets/casona-logo-cuadrado.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://images.unsplash.com">
+  <link href="https://fonts.googleapis.com/css2?family=Marck+Script&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css?v=3">
+  <link rel="stylesheet" href="css/menu.css?v=3">
+</head>
+<body>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+
+  <!-- Pantalla de bienvenida con el logo animado -->
+  <div class="splash" id="splash" aria-hidden="true">
+    <div class="splash__logo logo-anim" id="splashLogo"></div>
+  </div>
+
+  <header class="topbar" id="topbar">
+    <a href="#top" class="topbar__logo" aria-label="Casona Chitagá, volver arriba">
+      <img src="assets/casona-logo.svg" alt="">
+    </a>
+    <span class="table-pill" data-table-pill></span>
+    <div class="topbar__actions">
+      <button class="icon-btn" id="serviceBtn" aria-label="Llamar al mesero o pedir la cuenta"><i data-icon="bell"></i></button>
+      <button class="icon-btn cart-btn" id="cartBtn" aria-label="Ver mi pedido">
+        <i data-icon="bag"></i><span class="cart-count" id="cartCount">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero" id="hero">
+      <div class="hero__bg" id="heroBg"><img id="heroImg" alt="" fetchpriority="high"></div>
+      <div class="hero__shade"></div>
+      <div class="hero__grain" aria-hidden="true"></div>
+
+      <div class="hero__content" id="heroContent">
+        <span class="table-pill table-pill--lg hero-in" data-table-pill style="--i:0"></span>
+        <h1 class="sr-only">Casona Chitagá</h1>
+        <img class="hero__logo hero-in" src="assets/casona-logo.svg" alt="Casona Chitagá" style="--i:1">
+        <p class="hero__title hero-in" style="--i:2">Antojos con sabor <span class="script">de casa</span></p>
+        <p class="hero__sub hero-in" style="--i:3">Hamburguesas, perros, pizzas y más. Elige desde tu mesa y pide por WhatsApp.</p>
+        <div class="hero__cta hero-in" style="--i:4">
+          <a href="#menu" class="btn btn--light" data-scroll-to="menu">Ver el menú <i data-icon="arrowDown"></i></a>
+        </div>
+      </div>
+
+      <a href="#menu" class="hero__scroll" data-scroll-to="menu" aria-label="Bajar al menú">
+        <span></span>
+      </a>
+    </section>
+
+    <div class="band" aria-hidden="true">
+      <div class="marquee">
+        <div class="marquee__skew" id="marqueeSkew">
+          <div class="marquee__track" id="marquee"></div>
+        </div>
+      </div>
+    </div>
+
+    <section class="featured">
+      <header class="section-head" data-reveal>
+        <span class="section-head__kicker script">Favoritos</span>
+        <h2 class="section-head__title">Los más pedidos de la casa</h2>
+      </header>
+      <div class="featured__rail" id="featured"></div>
+    </section>
+
+    <nav class="cats" id="cats" aria-label="Categorías del menú">
+      <div class="cats__inner">
+        <div class="cats__scroller" id="catsScroller">
+          <span class="cats__indicator" id="catsIndicator"></span>
+        </div>
+        <button class="icon-btn cats__search-btn" id="searchToggle" aria-label="Buscar en el menú" aria-expanded="false"><i data-icon="search"></i></button>
+      </div>
+      <div class="search" id="search">
+        <i data-icon="search"></i>
+        <input class="search__input" id="searchInput" type="search" placeholder="Buscar hamburguesa, alitas, malteada…" autocomplete="off" aria-label="Buscar en el menú">
+      </div>
+    </nav>
+
+    <div class="menu" id="menu"></div>
+    <p class="empty-search" id="emptySearch" hidden>No encontramos productos con esa búsqueda.</p>
+
+    <section class="how">
+      <header class="section-head" data-reveal>
+        <span class="section-head__kicker script">Así de fácil</span>
+        <h2 class="section-head__title">Pide sin esperar</h2>
+      </header>
+      <ol class="how__steps">
+        <li class="how__step" data-reveal style="--d:0">
+          <span class="how__num">01</span><i data-icon="qr"></i>
+          <h3>Escanea</h3><p>El código QR de tu mesa abre este menú.</p>
+        </li>
+        <li class="how__step" data-reveal style="--d:1">
+          <span class="how__num">02</span><i data-icon="bag"></i>
+          <h3>Elige</h3><p>Agrega tus platos, cantidades y notas especiales.</p>
+        </li>
+        <li class="how__step" data-reveal style="--d:2">
+          <span class="how__num">03</span><i data-icon="whatsapp"></i>
+          <h3>Pide</h3><p>Envía el pedido por WhatsApp con el número de tu mesa.</p>
+        </li>
+      </ol>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <img class="footer__logo" src="assets/casona-logo.svg" alt="Casona Chitagá" data-reveal>
+    <p class="footer__line script" data-reveal>Gracias por visitarnos</p>
+    <ul class="footer__info" data-reveal>
+      <li><i data-icon="pin"></i><span id="infoAddress"></span></li>
+      <li><i data-icon="clock"></i><span id="infoHours"></span></li>
+    </ul>
+    <p class="footer__copy">© <span id="year"></span> Casona Chitagá</p>
+  </footer>
+
+  <!-- Barra flotante del pedido -->
+  <button class="cartbar" id="cartbar" aria-label="Ver mi pedido">
+    <span class="cartbar__icon"><i data-icon="bag"></i><span class="cartbar__count" id="cartbarCount">0</span></span>
+    <span class="cartbar__label">Ver pedido</span>
+    <span class="cartbar__total" id="cartbarTotal">$0</span>
+  </button>
+
+  <div class="overlay" id="overlay"></div>
+
+  <!-- Detalle de producto -->
+  <section class="sheet sheet--item" id="itemSheet" role="dialog" aria-modal="true" aria-labelledby="itemName">
+    <div class="item-sheet__media">
+      <img id="itemImg" alt="">
+      <button class="icon-btn item-sheet__close" data-close aria-label="Cerrar"><i data-icon="close"></i></button>
+    </div>
+    <div class="sheet__body">
+      <div class="item-sheet__tags" id="itemTags"></div>
+      <h2 class="item-sheet__name" id="itemName"></h2>
+      <p class="item-sheet__desc" id="itemDesc"></p>
+      <p class="item-sheet__price" id="itemPrice"></p>
+      <label class="field item-sheet__note">
+        <span>¿Alguna indicación? (opcional)</span>
+        <textarea class="input" id="itemNote" maxlength="120" placeholder="Ej.: sin cebolla, poca salsa…"></textarea>
+      </label>
+    </div>
+    <div class="sheet__foot item-sheet__foot">
+      <div class="stepper" aria-label="Cantidad">
+        <button class="stepper__btn" id="itemMinus" aria-label="Quitar uno"><i data-icon="minus"></i></button>
+        <output class="stepper__val" id="itemQty">1</output>
+        <button class="stepper__btn" id="itemPlus" aria-label="Agregar uno"><i data-icon="plus"></i></button>
+      </div>
+      <button class="btn btn--light item-sheet__add" id="itemAdd">Agregar <span id="itemAddTotal"></span></button>
+    </div>
+  </section>
+
+  <!-- Pedido -->
+  <section class="sheet" id="cartSheet" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
+    <div class="sheet__grab"></div>
+    <div class="sheet__head">
+      <div>
+        <h2 class="sheet__title" id="cartTitle">Tu pedido</h2>
+        <span class="table-pill table-pill--inline" data-table-pill></span>
+      </div>
+      <button class="icon-btn" data-close aria-label="Cerrar"><i data-icon="close"></i></button>
+    </div>
+    <div class="sheet__body" id="cartBody">
+      <ul class="lines" id="cartLines"></ul>
+
+      <div class="cart-empty" id="cartEmpty">
+        <i data-icon="bag"></i>
+        <p>Tu pedido está vacío.</p>
+        <button class="btn btn--ghost btn--sm" data-close>Explorar el menú</button>
+      </div>
+
+      <form class="cart-form" id="cartForm" novalidate>
+        <label class="field" id="tableField" hidden>
+          <span>Número de mesa</span>
+          <input class="input" id="tableInput" inputmode="numeric" maxlength="6" placeholder="Ej.: 5">
+        </label>
+        <label class="field">
+          <span>Tu nombre (opcional)</span>
+          <input class="input" id="nameInput" maxlength="40" autocomplete="given-name" placeholder="Para llamarte cuando esté listo">
+        </label>
+        <label class="field">
+          <span>Comentario para la cocina (opcional)</span>
+          <textarea class="input" id="commentInput" maxlength="160" placeholder="Ej.: traer todo al tiempo, cubiertos extra…"></textarea>
+        </label>
+      </form>
+
+      <div class="cart-done" id="cartDone" hidden>
+        <div class="cart-done__check"><i data-icon="check"></i></div>
+        <h3>¡Pedido listo para enviar!</h3>
+        <p>Se abrió WhatsApp con tu pedido. Solo presiona <strong>Enviar</strong> en el chat y lo llevamos a tu mesa.</p>
+        <button class="btn btn--ghost btn--sm" data-close>Seguir viendo el menú</button>
+      </div>
+    </div>
+    <div class="sheet__foot" id="cartFoot">
+      <div class="cart-total"><span>Total</span><strong id="cartTotal">$0</strong></div>
+      <button class="btn btn--wa btn--block" id="sendOrder"><i data-icon="whatsapp"></i> Enviar pedido por WhatsApp</button>
+    </div>
+  </section>
+
+  <!-- Servicio a la mesa -->
+  <section class="sheet" id="serviceSheet" role="dialog" aria-modal="true" aria-labelledby="serviceTitle">
+    <div class="sheet__grab"></div>
+    <div class="sheet__head">
+      <div>
+        <h2 class="sheet__title" id="serviceTitle">¿Te ayudamos?</h2>
+        <span class="table-pill table-pill--inline" data-table-pill></span>
+      </div>
+      <button class="icon-btn" data-close aria-label="Cerrar"><i data-icon="close"></i></button>
+    </div>
+    <div class="sheet__body">
+      <div class="service">
+        <button class="service__opt" id="callWaiter">
+          <span class="service__icon"><i data-icon="bell"></i></span>
+          <span><strong>Llamar al mesero</strong><small>Te atendemos en tu mesa</small></span>
+          <i data-icon="arrowRight"></i>
+        </button>
+        <div class="service__opt service__opt--bill">
+          <div class="service__row">
+            <span class="service__icon"><i data-icon="receipt"></i></span>
+            <span><strong>Pedir la cuenta</strong><small>¿Cómo vas a pagar?</small></span>
+          </div>
+          <div class="pay" role="radiogroup" aria-label="Medio de pago">
+            <label><input type="radio" name="pay" value="Efectivo" checked><span>Efectivo</span></label>
+            <label><input type="radio" name="pay" value="Tarjeta"><span>Tarjeta</span></label>
+            <label><input type="radio" name="pay" value="Nequi / transferencia"><span>Nequi</span></label>
+          </div>
+          <button class="btn btn--light btn--block btn--sm" id="askBill"><i data-icon="whatsapp"></i> Pedir la cuenta</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/config.js?v=3"></script>
+  <script src="js/store.js?v=3"></script>
+  <script src="js/icons.js?v=3"></script>
+  <script src="js/menu-data.js?v=3"></script>
+  <script src="js/menu.js?v=3"></script>
+</body>
+</html>

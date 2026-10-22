@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Casona Chitagá · Administración</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0a0a0a">
+  <link rel="icon" href="assets/casona-logo-cuadrado.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Marck+Script&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css?v=3">
+  <link rel="stylesheet" href="css/admin.css?v=3">
+</head>
+<body>
+  <!-- Acceso -->
+  <div class="login" id="login">
+    <form class="login__card" id="loginForm" autocomplete="off">
+      <img class="login__logo" src="assets/casona-logo.svg" alt="Casona Chitagá">
+      <h1 class="login__title">Panel de administración</h1>
+      <p class="login__sub">Gestiona el menú, las mesas y sus códigos QR.</p>
+      <label class="field">
+        <span>PIN de acceso</span>
+        <input class="input login__pin" id="pinInput" type="password" inputmode="numeric" maxlength="8" placeholder="••••" required>
+      </label>
+      <button class="btn btn--light btn--block" type="submit">Entrar</button>
+      <p class="hint login__hint">Prototipo · PIN de prueba: <strong id="pinHint"></strong></p>
+    </form>
+  </div>
+
+  <div class="app" id="app" hidden>
+    <aside class="side">
+      <a class="side__brand" href="#mesas">
+        <img src="assets/casona-logo.svg" alt="Casona Chitagá">
+        <span class="side__role">Administración</span>
+      </a>
+      <nav class="side__nav">
+        <a href="#menu" class="side__link" data-nav="menu"><i data-icon="list"></i><span>Menú</span></a>
+        <a href="#mesas" class="side__link" data-nav="mesas"><i data-icon="table"></i><span>Mesas y QR</span></a>
+        <a href="#ajustes" class="side__link" data-nav="ajustes"><i data-icon="settings"></i><span>Ajustes</span></a>
+        <a href="index.html" target="_blank" rel="noopener" class="side__link"><i data-icon="eye"></i><span>Ver menú</span></a>
+      </nav>
+      <button class="side__link side__logout" id="logout"><i data-icon="logout"></i><span>Salir</span></button>
+    </aside>
+
+    <main class="main">
+      <!-- Vista: mesas -->
+      <section class="view" id="view-mesas">
+        <header class="page-head">
+          <div>
+            <p class="eyebrow script">Gestión</p>
+            <h1 class="page-title">Mesas y códigos QR</h1>
+            <p class="page-sub">Cada mesa tiene su propio QR. Al escanearlo, el cliente abre el menú y su pedido llega por WhatsApp con el número de mesa.</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn--ghost btn--sm" id="bulkBtn"><i data-icon="plus"></i> Crear varias</button>
+            <button class="btn btn--ghost btn--sm" id="printAllBtn"><i data-icon="printer"></i> Imprimir QR</button>
+            <button class="btn btn--light btn--sm" id="addBtn"><i data-icon="plus"></i> Nueva mesa</button>
+          </div>
+        </header>
+
+        <div class="warn" id="localWarn" hidden>
+          <i data-icon="phone"></i>
+          <div>
+            <strong>Los QR apuntan a <code id="warnHost"></code></strong>
+            <p>Un celular no puede abrir esa dirección. Para probar en el teléfono usa la IP de este equipo en la red (p. ej. <code>http://192.168.1.10:5188/</code>) o la URL publicada del sitio en <a href="#ajustes">Ajustes</a>.</p>
+          </div>
+        </div>
+
+        <div class="stats" id="stats"></div>
+
+        <div class="toolbar">
+          <div class="filters" id="filters" role="tablist" aria-label="Filtrar por zona"></div>
+          <label class="tsearch">
+            <i data-icon="search"></i>
+            <input id="tableSearch" type="search" placeholder="Buscar mesa…" aria-label="Buscar mesa">
+          </label>
+        </div>
+
+        <div class="grid" id="grid"></div>
+        <div class="empty" id="emptyTables" hidden>
+          <i data-icon="qr"></i>
+          <h3>No hay mesas aquí</h3>
+          <p>Crea la primera mesa para generar su código QR.</p>
+          <button class="btn btn--light btn--sm" data-action="add"><i data-icon="plus"></i> Nueva mesa</button>
+        </div>
+      </section>
+
+      <!-- Vista: menú -->
+      <section class="view" id="view-menu" hidden>
+        <header class="page-head">
+          <div>
+            <p class="eyebrow script">Carta</p>
+            <h1 class="page-title">Menú disponible</h1>
+            <p class="page-sub">Marca lo que se agotó y el cliente lo verá al instante como “Agotado”. También puedes editar precios, fotos y categorías.</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn--ghost btn--sm" id="addCatBtn"><i data-icon="plus"></i> Nueva categoría</button>
+            <button class="btn btn--ghost btn--sm" id="allOnBtn"><i data-icon="check"></i> Todo disponible</button>
+            <button class="btn btn--light btn--sm" id="addItemBtn"><i data-icon="plus"></i> Nuevo producto</button>
+          </div>
+        </header>
+
+        <div class="stats" id="menuStats"></div>
+
+        <div class="toolbar">
+          <div class="filters" id="menuFilters" role="tablist" aria-label="Filtrar por categoría"></div>
+          <label class="tsearch">
+            <i data-icon="search"></i>
+            <input id="menuSearch" type="search" placeholder="Buscar producto…" aria-label="Buscar producto">
+          </label>
+        </div>
+
+        <div class="mlist" id="menuList"></div>
+        <div class="empty" id="emptyMenu" hidden>
+          <i data-icon="list"></i>
+          <h3 id="emptyMenuTitle">No hay productos aquí</h3>
+          <p id="emptyMenuText">Crea una categoría y agrega sus productos.</p>
+        </div>
+      </section>
+
+      <!-- Vista: ajustes -->
+      <section class="view" id="view-ajustes" hidden>
+        <header class="page-head">
+          <div>
+            <p class="eyebrow script">Configuración</p>
+            <h1 class="page-title">Ajustes</h1>
+            <p class="page-sub">Datos que usan los QR y los pedidos.</p>
+          </div>
+        </header>
+
+        <form class="panel" id="settingsForm">
+          <h2 class="panel__title">Pedidos y QR</h2>
+          <label class="field">
+            <span>WhatsApp que recibe los pedidos</span>
+            <input class="input" id="setWhatsapp" inputmode="tel" placeholder="573001234567" required>
+            <small class="hint">Código de país + número, sin “+” ni espacios. Ej.: 573001234567</small>
+          </label>
+          <label class="field">
+            <span>Dirección pública del menú</span>
+            <input class="input" id="setMenuUrl" type="url" placeholder="">
+            <small class="hint">Es la dirección que queda dentro de cada QR. Déjala vacía para usar la dirección actual.</small>
+          </label>
+          <div class="note">
+            <i data-icon="sparkle"></i>
+            <p>En este prototipo los ajustes y las mesas se guardan en este navegador. En la versión final se guardarán en el servidor y aplicarán a todos los dispositivos.</p>
+          </div>
+          <div class="panel__actions">
+            <button class="btn btn--light btn--sm" type="submit"><i data-icon="check"></i> Guardar ajustes</button>
+          </div>
+        </form>
+
+        <div class="panel">
+          <h2 class="panel__title">Copia de seguridad de mesas</h2>
+          <p class="page-sub">Descarga las mesas en un archivo o restáuralas desde uno.</p>
+          <div class="panel__actions">
+            <button class="btn btn--ghost btn--sm" id="exportBtn"><i data-icon="download"></i> Exportar</button>
+            <label class="btn btn--ghost btn--sm"><i data-icon="upload"></i> Importar<input type="file" id="importInput" accept="application/json,.json" hidden></label>
+            <button class="btn btn--ghost btn--sm" id="resetBtn"><i data-icon="refresh"></i> Restablecer ejemplo</button>
+          </div>
+        </div>
+
+        <div class="panel" id="sonaPanel">
+          <h2 class="panel__title"><i data-icon="sparkle"></i> Suscripción de Sona</h2>
+          <p class="page-sub">Sona es el asistente de IA: la barra para los clientes y “Crear con IA” al agregar productos (ficha, dictado y foto). Se paga por suscripción mensual.</p>
+          <p class="sona-status" id="sonaStatus">Consultando…</p>
+          <details class="sona-dev" id="sonaDev">
+            <summary>Administrar suscripción (desarrollador)</summary>
+            <div class="sona-dev__body">
+              <label class="field">
+                <span>Clave de desarrollador</span>
+                <input class="input" id="sonaKey" type="password" autocomplete="off" spellcheck="false" placeholder="Se genera con: npm run sona -- clave">
+              </label>
+              <div class="panel__actions">
+                <button type="button" class="btn btn--light btn--sm" data-sona="activar" data-dias="30"><i data-icon="check"></i> Activar / renovar 30 días</button>
+                <button type="button" class="btn btn--ghost btn--sm" data-sona="activar" data-dias="365">Renovar 1 año</button>
+                <button type="button" class="btn btn--ghost btn--sm" data-sona="desactivar">Desactivar</button>
+              </div>
+              <small class="hint" id="sonaMsg"></small>
+            </div>
+          </details>
+        </div>
+
+        <form class="panel" id="aiForm" novalidate autocomplete="off">
+          <h2 class="panel__title">Asistente de IA</h2>
+          <p class="page-sub" id="aiInfo">Consultando el servidor…</p>
+          <fieldset class="ai-settings" id="aiSettings" disabled>
+            <label class="field">
+              <span>Proveedor</span>
+              <select class="input" id="aiProvider"></select>
+            </label>
+            <label class="field" id="aiUrlField" hidden>
+              <span>Dirección del servidor</span>
+              <input class="input" id="aiBaseURL" type="url" spellcheck="false">
+              <small class="hint" id="aiUrlHint"></small>
+            </label>
+            <label class="field" id="aiKeyField" hidden>
+              <span>Clave API</span>
+              <input class="input" id="aiKey" type="password" spellcheck="false" autocomplete="new-password">
+              <small class="hint"><span id="aiKeyHint"></span> <button type="button" class="link" id="aiKeyClear" hidden>Quitar clave</button></small>
+            </label>
+            <div class="field" id="aiModelField" hidden>
+              <span>Modelo</span>
+              <div class="ai-model">
+                <input class="input" id="aiModel" list="aiModels" spellcheck="false" placeholder="Elige o escribe el modelo">
+                <button type="button" class="btn btn--ghost btn--sm" id="aiLoadModels"><i data-icon="refresh"></i><span>Ver modelos</span></button>
+              </div>
+              <datalist id="aiModels"></datalist>
+              <small class="hint" id="aiModelHint"></small>
+            </div>
+            <p class="ai-test" id="aiTestResult" hidden></p>
+            <label class="check" id="aiClienteField"><input type="checkbox" id="aiCliente"><span>Asistente de IA para los clientes en el menú: recomienda platos y les ayuda a armar el pedido (ellos lo confirman en el carrito). Cada pregunta usa el modelo de arriba.<small class="hint sona-plan" id="sonaPlan"></small></span></label>
+            <div class="ai-sub" id="sttSection">
+              <h3 class="ai-sub__title"><i data-icon="mic"></i> Dictado por voz</h3>
+              <p class="hint">Chrome, Edge y Safari dictan gratis. Otros navegadores (Firefox, Brave, Chromium, la app de escritorio) no pueden: ahí la app graba el audio y lo transcribe en el servidor.</p>
+              <label class="field">
+                <span>Transcripción en el servidor</span>
+                <select class="input" id="sttProvider"></select>
+              </label>
+              <label class="field" id="sttModeField" hidden>
+                <span>Cuándo usarla</span>
+                <select class="input" id="sttMode">
+                  <option value="auto">Solo si el navegador no puede dictar</option>
+                  <option value="server">Siempre (más precisa, con costo si es en la nube)</option>
+                </select>
+              </label>
+              <label class="field" id="sttUrlField" hidden>
+                <span>Dirección del servidor de voz</span>
+                <input class="input" id="sttBaseURL" type="url" spellcheck="false">
+              </label>
+              <label class="field" id="sttKeyField" hidden>
+                <span>Clave API</span>
+                <input class="input" id="sttKey" type="password" spellcheck="false" autocomplete="new-password">
+                <small class="hint" id="sttKeyHint"></small>
+              </label>
+              <label class="field" id="sttModelField" hidden>
+                <span>Modelo de voz</span>
+                <input class="input" id="sttModel" spellcheck="false">
+              </label>
+              <p class="ai-test" id="sttTestResult" hidden></p>
+              <div class="panel__actions" id="sttActions" hidden>
+                <button type="button" class="btn btn--ghost btn--sm" id="sttTest"><i data-icon="check"></i> Probar voz</button>
+              </div>
+            </div>
+            <div class="ai-sub" id="imgSection">
+              <h3 class="ai-sub__title"><i data-icon="sparkle"></i> Fotos con IA</h3>
+              <p class="hint">Genera la foto del plato a partir del nombre y la descripción. Se pide la calidad más económica y se reduce a 800 px antes de guardarla.</p>
+              <label class="field">
+                <span>Proveedor de imágenes</span>
+                <select class="input" id="imgProvider"></select>
+              </label>
+              <label class="field" id="imgUrlField" hidden>
+                <span>Dirección del servidor de imágenes</span>
+                <input class="input" id="imgBaseURL" type="url" spellcheck="false">
+              </label>
+              <label class="field" id="imgKeyField" hidden>
+                <span>Clave API</span>
+                <input class="input" id="imgKey" type="password" spellcheck="false" autocomplete="new-password">
+                <small class="hint" id="imgKeyHint"></small>
+              </label>
+              <label class="field" id="imgModelField" hidden>
+                <span>Modelo de imágenes</span>
+                <input class="input" id="imgModel" spellcheck="false">
+              </label>
+              <label class="check" id="imgAutoField" hidden><input type="checkbox" id="imgAuto"><span>Generar la foto automáticamente al completar con IA (si el producto no tiene foto)</span></label>
+              <p class="ai-test" id="imgTestResult" hidden></p>
+              <div class="panel__actions" id="imgActions" hidden>
+                <button type="button" class="btn btn--ghost btn--sm" id="imgTest"><i data-icon="check"></i> Probar imágenes</button>
+              </div>
+            </div>
+            <div class="note">
+              <i data-icon="sparkle"></i>
+              <p>Las claves se guardan en el servidor del restaurante, no en este navegador, y nunca se vuelven a mostrar completas.</p>
+            </div>
+            <div class="panel__actions">
+              <button type="button" class="btn btn--ghost btn--sm" id="aiTest"><i data-icon="check"></i> Probar conexión</button>
+              <button type="submit" class="btn btn--light btn--sm"><i data-icon="check"></i> Guardar IA</button>
+            </div>
+          </fieldset>
+        </form>
+
+        <div class="panel">
+          <h2 class="panel__title">Menú</h2>
+          <p class="page-sub">Descarta los cambios hechos a la carta y vuelve al menú original.</p>
+          <div class="panel__actions">
+            <button class="btn btn--ghost btn--sm" id="resetMenuBtn"><i data-icon="refresh"></i> Restablecer menú original</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="overlay" id="overlay"></div>
+
+  <!-- Modal: mesa -->
+  <section class="sheet" id="tableSheet" role="dialog" aria-modal="true" aria-labelledby="tableSheetTitle">
+    <div class="sheet__grab"></div>
+    <form id="tableForm" novalidate class="sheet__form">
+      <div class="sheet__head">
+        <h2 class="sheet__title" id="tableSheetTitle">Nueva mesa</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Cerrar"><i data-icon="close"></i></button>
+      </div>
+      <div class="sheet__body form-grid">
+        <div class="qr-live">
+          <div class="qr-live__code"><img id="livePreview" alt="Vista previa del QR"></div>
+          <div>
+            <span class="qr-live__label">Mesa</span>
+            <strong class="qr-live__num" id="liveNum">–</strong>
+            <span class="qr-live__zone" id="liveZone"></span>
+          </div>
+        </div>
+        <label class="field">
+          <span>Número o nombre corto</span>
+          <input class="input" id="fNumero" maxlength="6" required placeholder="Ej.: 10">
+          <small class="hint field-error" id="fNumeroError"></small>
+        </label>
+        <label class="field">
+          <span>Zona</span>
+          <input class="input" id="fZona" maxlength="30" list="zonesList" placeholder="Ej.: Salón, Terraza…">
+          <datalist id="zonesList"></datalist>
+        </label>
+        <label class="field">
+          <span>Capacidad (personas)</span>
+          <input class="input" id="fCapacidad" type="number" min="1" max="30" value="4">
+        </label>
+      </div>
+      <div class="sheet__foot sheet__foot--row">
+        <button type="button" class="btn btn--ghost" data-close>Cancelar</button>
+        <button type="submit" class="btn btn--light" id="tableSubmit">Crear mesa</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Modal: crear varias -->
+  <section class="sheet" id="bulkSheet" role="dialog" aria-modal="true" aria-labelledby="bulkTitle">
+    <div class="sheet__grab"></div>
+    <form id="bulkForm" novalidate class="sheet__form">
+      <div class="sheet__head">
+        <h2 class="sheet__title" id="bulkTitle">Crear varias mesas</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Cerrar"><i data-icon="close"></i></button>
+      </div>
+      <div class="sheet__body form-grid">
+        <div class="form-row">
+          <label class="field"><span>Desde</span><input class="input" id="bFrom" type="number" min="1" max="999" value="10" required></label>
+          <label class="field"><span>Hasta</span><input class="input" id="bTo" type="number" min="1" max="999" value="15" required></label>
+        </div>
+        <label class="field"><span>Zona</span><input class="input" id="bZona" maxlength="30" list="zonesList" placeholder="Ej.: Terraza"></label>
+        <label class="field"><span>Capacidad (personas)</span><input class="input" id="bCapacidad" type="number" min="1" max="30" value="4"></label>
+        <p class="hint" id="bulkInfo"></p>
+      </div>
+      <div class="sheet__foot sheet__foot--row">
+        <button type="button" class="btn btn--ghost" data-close>Cancelar</button>
+        <button type="submit" class="btn btn--light">Crear mesas</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Modal: producto -->
+  <section class="sheet" id="itemSheet" role="dialog" aria-modal="true" aria-labelledby="itemSheetTitle">
+    <div class="sheet__grab"></div>
+    <form id="itemForm" novalidate class="sheet__form">
+      <div class="sheet__head">
+        <h2 class="sheet__title" id="itemSheetTitle">Nuevo producto</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Cerrar"><i data-icon="close"></i></button>
+      </div>
+      <div class="sheet__body form-grid">
+        <div class="ai-box" id="aiBox" hidden>
+          <div class="ai-box__head">
+            <i data-icon="sparkle"></i>
+            <strong>Crear con IA</strong>
+            <span class="ai-box__by" id="aiBy"></span>
+          </div>
+          <div class="ai-box__input">
+            <textarea class="input" id="aiText" rows="2" maxlength="600" placeholder="Ej.: Hamburguesa doble con tocineta y queso azul a 26 mil, que salga en favoritos"></textarea>
+            <button type="button" class="ai-mic" id="aiMic" aria-label="Dictar por voz" hidden><i data-icon="mic"></i></button>
+          </div>
+          <div class="ai-box__foot">
+            <small class="hint" id="aiStatus">Escribe o dicta el producto y la IA llena el formulario.</small>
+            <button type="button" class="btn btn--light btn--sm" id="aiGo"><i data-icon="sparkle"></i> Completar</button>
+          </div>
+        </div>
+        <label class="field">
+          <span>Nombre</span>
+          <input class="input" id="iName" maxlength="40" required placeholder="Ej.: Hamburguesa doble">
+          <small class="hint field-error" id="iNameError"></small>
+        </label>
+        <div class="form-row">
+          <label class="field">
+            <span>Categoría</span>
+            <select class="input" id="iCat"></select>
+          </label>
+          <label class="field">
+            <span>Precio (COP)</span>
+            <input class="input" id="iPrice" type="number" min="0" step="500" inputmode="numeric" required placeholder="18000">
+          </label>
+        </div>
+        <label class="field">
+          <span>Descripción</span>
+          <textarea class="input" id="iDesc" maxlength="160" placeholder="Ingredientes, tamaño, acompañantes…"></textarea>
+        </label>
+        <div class="photo-field">
+          <div class="photo-field__thumb" id="iPhotoThumb"><img id="iPhotoImg" alt=""></div>
+          <label class="field">
+            <span>Foto</span>
+            <input class="input" id="iImg" maxlength="300" placeholder="https://… o assets/platos/foto.jpg">
+            <small class="hint" id="iImgHint">Enlace de la imagen o ruta dentro del sitio.</small>
+          </label>
+          <button type="button" class="btn btn--ghost btn--sm photo-field__gen" id="iGenPhoto" hidden><i data-icon="sparkle"></i> <span>Generar foto con IA</span></button>
+        </div>
+        <label class="field">
+          <span>Etiquetas</span>
+          <input class="input" id="iTags" maxlength="80" placeholder="Ej.: Nueva, Picante">
+          <small class="hint">Separadas por comas.</small>
+        </label>
+        <label class="check"><input type="checkbox" id="iFeatured"><span>Mostrar en <strong>Favoritos</strong></span></label>
+        <label class="check"><input type="checkbox" id="iAvailable"><span>Disponible para pedir</span></label>
+      </div>
+      <div class="sheet__foot sheet__foot--row">
+        <button type="button" class="btn btn--ghost" data-close>Cancelar</button>
+        <button type="submit" class="btn btn--light" id="itemSubmit">Crear producto</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Modal: categoría -->
+  <section class="sheet" id="catSheet" role="dialog" aria-modal="true" aria-labelledby="catSheetTitle">
+    <div class="sheet__grab"></div>
+    <form id="catForm" novalidate class="sheet__form">
+      <div class="sheet__head">
+        <h2 class="sheet__title" id="catSheetTitle">Nueva categoría</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Cerrar"><i data-icon="close"></i></button>
+      </div>
+      <div class="sheet__body form-grid">
+        <label class="field">
+          <span>Nombre</span>
+          <input class="input" id="cName" maxlength="30" required placeholder="Ej.: Entradas">
+          <small class="hint field-error" id="cNameError"></small>
+        </label>
+        <label class="field">
+          <span>Descripción</span>
+          <textarea class="input" id="cDesc" maxlength="120" placeholder="Una frase corta que aparece bajo el título."></textarea>
+        </label>
+      </div>
+      <div class="sheet__foot sheet__foot--row">
+        <button type="button" class="btn btn--ghost" data-close>Cancelar</button>
+        <button type="submit" class="btn btn--light" id="catSubmit">Crear categoría</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Modal: confirmar -->
+  <section class="sheet sheet--sm" id="confirmSheet" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="sheet__grab"></div>
+    <div class="sheet__head">
+      <h2 class="sheet__title" id="confirmTitle">¿Eliminar mesa?</h2>
+    </div>
+    <div class="sheet__body"><p class="page-sub" id="confirmText"></p></div>
+    <div class="sheet__foot sheet__foot--row">
+      <button class="btn btn--ghost" data-close>Cancelar</button>
+      <button class="btn btn--danger" id="confirmOk">Eliminar</button>
+    </div>
+  </section>
+
+  <!-- Hoja de impresión de QR (solo visible al imprimir) -->
+  <div class="print-area" id="printArea" aria-hidden="true"></div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+  <script src="js/config.js?v=3"></script>
+  <script src="js/store.js?v=3"></script>
+  <script src="js/icons.js?v=3"></script>
+  <script src="js/menu-data.js?v=3"></script>
+  <script src="js/admin.js?v=3"></script>
+</body>
+</html>
