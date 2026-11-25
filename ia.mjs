@@ -3,7 +3,8 @@
 // ia-config.json (solo en el servidor). Las variables de entorno (.env) sirven como valores iniciales.
 // Todos los proveedores menos "anthropic" hablan el formato de OpenAI (/chat/completions), que es el
 // que exponen casi todos los servidores locales y muchas nubes.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, statSync, writeFileSync } from 'node:fs';
+import vm from 'node:vm';
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import Anthropic from '@anthropic-ai/sdk';
@@ -49,6 +50,24 @@ const IMG_PRESETS = {
 const env = process.env;
 
 // ---------- Configuración guardada (ia-config.json) ----------
+// ---------- Datos del restaurante (js/config.js) ----------
+// El mismo archivo que usa la web: nombre, ciudad, tipo de comida y nombre del asistente.
+const SITE_FILE = fileURLToPath(new URL('./js/config.js', import.meta.url));
+let siteCache = { mtime: 0, data: {} };
+export function siteConfig() {
+  try {
+    const { mtimeMs } = statSync(SITE_FILE);
+    if (mtimeMs !== siteCache.mtime) {
+      const ctx = { window: {} };
+      vm.runInNewContext(readFileSync(SITE_FILE, 'utf8'), ctx, { timeout: 200 });
+      siteCache = { mtime: mtimeMs, data: ctx.window.CASONA_CONFIG || {} };
+    }
+  } catch { /* se usan los valores por defecto */ }
+  const d = siteCache.data;
+  const lugar = [d.ciudad, d.region].filter(Boolean).join(', ');
+  return { nombre: d.nombre || 'el restaurante', tipo: d.tipo || 'comida', lugar, asistente: d.asistente || 'Sona' };
+}
+
 // ---------- Licencia de Sona (suscripción mensual) ----------
 // La controla solo el desarrollador con `npm run sona` en el servidor (licencia.json).
 // El panel del restaurante la puede ver, pero no cambiar.
@@ -356,7 +375,7 @@ export function saveConfig(body = {}) {
 }
 
 // ---------- Instrucciones y formato de salida (iguales para todos los proveedores) ----------
-const SYSTEM = `Eres el asistente de la carta de un restaurante de comida rápida en Colombia.
+const productSystem = site => `Eres el asistente de la carta de ${site.nombre}, un restaurante de ${site.tipo} en Colombia.
 El administrador describe un producto en lenguaje natural (a veces dictado por voz, con errores de transcripción) y tú llenas la ficha del producto.
 
 Reglas:
@@ -406,7 +425,7 @@ export async function draftProduct({ texto, categorias, etiquetas }) {
   const tags = [...new Set((Array.isArray(etiquetas) ? etiquetas : []).map(t => String(t).replace(/[<>\n]/g, '').trim().slice(0, 20)).filter(Boolean))].slice(0, 40);
 
   const prompt = userPrompt(text, cats, tags);
-  const raw = await structured(p, { system: SYSTEM, prompt, schema: schemaFor(cats.map(c => c.id)), name: 'producto' });
+  const raw = await structured(p, { system: productSystem(siteConfig()), prompt, schema: schemaFor(cats.map(c => c.id)), name: 'producto' });
   const product = normalizeProduct(raw, cats);
   const plain = text.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); // "destácala" → "destacala"
   if (NOT_FEATURED.test(plain)) product.featured = false;
@@ -479,8 +498,8 @@ export async function testConnection(draft) {
 }
 
 // ---------- Asistente para clientes en el menú ----------
-const CUSTOMER_SYSTEM = `Eres Sona, el asistente de Casona Chitagá. Si te preguntan tu nombre, eres Sona.
-Atiendes a los clientes de Casona Chitagá, un restaurante de comida rápida en Chitagá, Norte de Santander, y les ayudas a armar su pedido.
+const customerSystem = site => `Eres ${site.asistente}, el asistente de ${site.nombre}. Si te preguntan tu nombre, eres ${site.asistente}.
+Atiendes a los clientes de ${site.nombre}, un restaurante de ${site.tipo}${site.lugar ? ` en ${site.lugar}` : ''}, y les ayudas a armar su pedido.
 Tu tono es formal pero cercano: cálido y amable como un buen mesero que conoce la carta. Tratas al cliente de "usted", en español de Colombia. Puedes usar expresiones cálidas y comunes ("con mucho gusto", "le va a encantar", "excelente elección"), pero sin jerga, regionalismos marcados ni emojis.
 
 Cómo respondes:
@@ -529,7 +548,7 @@ export async function assistant({ mensaje, historial, carta, carrito, mesa }) {
     `\nMensaje nuevo del cliente: «${question}»`;
 
   const raw = await structured(p, {
-    system: CUSTOMER_SYSTEM,
+    system: customerSystem(siteConfig()),
     prompt,
     schema: z.object({
       mensaje: z.string(),
@@ -559,7 +578,7 @@ export async function assistant({ mensaje, historial, carta, carrito, mesa }) {
 function imagePrompt(name, desc) {
   return `Professional food photography of "${name}"${desc ? `: ${desc}` : ''}. ` +
     'Appetizing, freshly made, served on a rustic plate on a dark wooden table, warm natural light, ' +
-    'shallow depth of field, 45-degree angle, Colombian fast food restaurant style. ' +
+    `shallow depth of field, 45-degree angle, Colombian ${siteConfig().tipo} restaurant style. ` +
     'No text, no letters, no logos, no watermark, no people, no hands.';
 }
 

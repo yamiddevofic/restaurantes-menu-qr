@@ -134,10 +134,13 @@
   }
 
   function renderMarquee() {
-    const words = ['Hamburguesas', 'Perros', 'Pizzas', 'Alitas', 'Salchipapas', 'Malteadas', 'Picadas'];
-    const house = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 2 11h3v9h5v-6h4v6h5v-9h3z"/></svg>';
-    const run = words.map(w => `<span class="marquee__item">${w}${house}</span>`).join('') +
-      `<span class="marquee__item"><span class="script">Casona Chitagá</span>${house}</span>`;
+    // Las palabras salen de las categorías de la carta de cada restaurante
+    const words = MENU.categories.filter(c => MENU.items.some(i => i.cat === c.id)).map(c => esc(c.name));
+    const icon = CFG.marquesinaIcono === 'casa'
+      ? '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 2 11h3v9h5v-6h4v6h5v-9h3z"/></svg>'
+      : '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c.9 5.4 3.6 8.1 9 9-5.4.9-8.1 3.6-9 9-.9-5.4-3.6-8.1-9-9 5.4-.9 8.1-3.6 9-9Z"/></svg>';
+    const run = words.map(w => `<span class="marquee__item">${w}${icon}</span>`).join('') +
+      `<span class="marquee__item"><span class="script">${esc(CFG.nombre)}</span>${icon}</span>`;
     $('#marquee').innerHTML = run + run;
   }
 
@@ -637,7 +640,7 @@
     const splash = $('#splash');
     const holder = $('#splashLogo');
     try {
-      const res = await fetch('assets/casona-logo.svg');
+      const res = await fetch('assets/logo.svg');
       if (!res.ok) throw new Error(res.status);
       holder.innerHTML = await res.text();
       const parts = [...holder.querySelectorAll('svg > g > *')];
@@ -645,7 +648,7 @@
       parts.at(-2)?.classList.add('logo-swoosh');
       parts.at(-1)?.classList.add('logo-text');
     } catch {
-      holder.innerHTML = '<img src="assets/casona-logo.svg" alt="">';
+      holder.innerHTML = '<img src="assets/logo.svg" alt="">';
     }
     const done = () => {
       splash.classList.add('is-done');
@@ -811,7 +814,7 @@
     const el = document.createElement('div');
     el.className = `askmsg askmsg--${rol}`;
     el.innerHTML = rol === 'asistente'
-      ? `<img class="askreply__avatar" src="assets/casona-logo-cuadrado.svg" alt=""><div class="askmsg__content">${html}</div>`
+      ? `<img class="askreply__avatar" src="assets/logo-cuadrado.svg" alt=""><div class="askmsg__content">${html}</div>`
       : `<div class="askmsg__content">${html}</div>`;
     $('#askChat').appendChild(el);
     if (rol === 'asistente') scrollToStart(el); else scrollChat();
@@ -928,7 +931,7 @@
 
   function openAskSheet() {
     if (!$('#askChat').children.length) {
-      addBubble('asistente', `<p class="askmsg__text">Hola, soy Sona. Con gusto le ayudo: escriba lo que desea pedir, por ejemplo: <em>“Quiero dos perros calientes y una hamburguesa”</em>, o pídanos una recomendación.</p>${chipsHtml(START_CHIPS)}`);
+      addBubble('asistente', `<p class="askmsg__text">Hola, soy ${ASSISTANT}. Con gusto le ayudo: escriba lo que desea pedir, por ejemplo: <em>“Quiero dos perros calientes y una hamburguesa”</em>, o pídanos una recomendación.</p>${chipsHtml(START_CHIPS)}`);
     }
     updateAskCart();
     if (openSheetEl !== $('#askSheet')) openSheet($('#askSheet'));
@@ -967,6 +970,7 @@
   // Nada de Sona está en el HTML: solo se agrega si el servidor confirma la suscripción.
   // Sin ella, el menú queda como siempre (sin barra, sin botón, sin chat en el DOM).
   let sonaMounted = false;
+  const ASSISTANT = esc(CFG.asistente || 'Sona');
   const SONA_HERO = `
         <form class="askbar hero-in" id="askBar" style="--i:4" role="search" autocomplete="off">
           <span class="askbar__icon" aria-hidden="true"><i data-icon="sparkle"></i></span>
@@ -986,7 +990,7 @@
   <section class="sheet" id="askSheet" role="dialog" aria-modal="true" aria-labelledby="askTitle">
     <div class="sheet__grab"></div>
     <div class="sheet__head">
-      <h2 class="sheet__title" id="askTitle">Sona <small class="asktitle__sub">asistente de La Casona</small></h2>
+      <h2 class="sheet__title" id="askTitle">${ASSISTANT} <small class="asktitle__sub">asistente de ${esc(CFG.nombre)}</small></h2>
       <button class="icon-btn" data-close aria-label="Cerrar"><i data-icon="close"></i></button>
     </div>
     <div class="sheet__body">
@@ -1000,14 +1004,14 @@
       </button>
       <form class="askbar askbar--sm" id="askAgain" autocomplete="off">
         <label class="sr-only" for="askAgainInput">Escribir al asistente</label>
-        <input class="askbar__input" id="askAgainInput" maxlength="300" enterkeyhint="send" placeholder="Escríbale a Sona">
+        <input class="askbar__input" id="askAgainInput" maxlength="300" enterkeyhint="send" placeholder="Escríbale a ${ASSISTANT}">
         <button class="askbar__send" aria-label="Enviar"><i data-icon="arrowRight"></i></button>
       </form>
     </div>
   </section>`;
   const SONA_FAB = `
   <!-- Botón flotante del asistente de IA -->
-  <button class="askfab" id="askOpen" aria-label="Pregúntele a Sona, el asistente"><span class="askfab__icon"><i data-icon="sparkle"></i></span><span class="askfab__label">Pregúntele a Sona</span></button>`;
+  <button class="askfab" id="askOpen" aria-label="Pregúntele a ${ASSISTANT}, el asistente"><span class="askfab__icon"><i data-icon="sparkle"></i></span><span class="askfab__label">Pregúntele a ${ASSISTANT}</span></button>`;
   const SONA_BACK = `
       <button type="button" class="backchat" id="backToChat" hidden><i data-icon="arrowRight"></i> Volver a la conversación</button>`;
 
@@ -1076,7 +1080,21 @@
   }
 
   // ---------- Inicio ----------
+  // Textos de la marca desde js/config.js (nombre, lema y descripción de cada restaurante)
+  function applyBrand() {
+    const name = CFG.nombre;
+    document.title = `${name} · Menú`;
+    $('meta[name="description"]')?.setAttribute('content', `Menú digital de ${name}. Elige tus platos y pide desde tu mesa por WhatsApp.`);
+    $('.topbar__logo')?.setAttribute('aria-label', `${name}, volver arriba`);
+    $('#hero h1').textContent = name;
+    $$('.hero__logo, .footer__logo').forEach(img => { img.alt = name; });
+    if (CFG.lema) $('.hero__title').innerHTML = `${esc(CFG.lema)}${CFG.lemaScript ? ` <span class="script">${esc(CFG.lemaScript)}</span>` : ''}`;
+    if (CFG.descripcion) $('.hero__sub').textContent = `${CFG.descripcion} Elige desde tu mesa y pide por WhatsApp.`;
+    $('.footer__copy').innerHTML = `© <span id="year"></span> ${esc(name)}`;
+  }
+
   function init() {
+    applyBrand();
     hydrateIcons();
     paintTablePills();
     $('#heroImg').srcset = srcset(MENU.heroImg, [640, 960, 1400, 2000]);

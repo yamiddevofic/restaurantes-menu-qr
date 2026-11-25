@@ -8,6 +8,18 @@
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const cleanNum = v => String(v).trim().replace(/[^\w-]/g, '').slice(0, 6);
   const SESSION_KEY = 'casona.admin';
+  const SLUG = CFG.nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'restaurante';
+  const ASSISTANT = CFG.asistente || 'Sona';
+  // Letra de la marca (css/marca.css → --font), para la tarjeta PNG del QR
+  const BRAND_FONT = getComputedStyle(document.documentElement).getPropertyValue('--font').split(',')[0].trim() || 'Outfit';
+
+  // Nombre del restaurante y del asistente en los textos fijos del panel
+  document.title = `${CFG.nombre} · Administración`;
+  $$('.login__logo, .side__brand img').forEach(img => { img.alt = CFG.nombre; });
+  if (ASSISTANT !== 'Sona') {
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) if (n.nodeValue.includes('Sona')) n.nodeValue = n.nodeValue.replace(/Sona/g, ASSISTANT);
+  }
   // El PIN acompaña cada llamada al servidor, que lo vuelve a comprobar
   let adminPin = '';
   const fmt = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
@@ -848,7 +860,7 @@
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'No se pudo actualizar la suscripción.');
       try { sessionStorage.setItem('casona.devkey', key); } catch { /* solo esta visita */ }
-      msg.textContent = data.vigente ? `Listo: Sona activa hasta el ${sonaDate(data.vence)}.` : 'Listo: Sona desactivada.';
+      msg.textContent = data.vigente ? `Listo: ${ASSISTANT} activa hasta el ${sonaDate(data.vence)}.` : `Listo: ${ASSISTANT} desactivada.`;
       await loadAiSettings();
       await loadAi();
     } catch (err) {
@@ -887,9 +899,9 @@
     $('#aiCliente').disabled = !sona.vigente;
     $('#sonaPlan').dataset.kind = sona.vigente ? 'ok' : 'off';
     $('#sonaPlan').textContent = sona.vigente
-      ? `Suscripción de Sona activa${sona.vence ? ` hasta el ${fecha(sona.vence)}` : ''}.`
-      : sona.activa ? `La suscripción de Sona venció el ${fecha(sona.vence)}. Contáctenos para renovarla.`
-      : 'Sona no está incluida en su plan. Contáctenos para activar la suscripción mensual.';
+      ? `Suscripción de ${ASSISTANT} activa${sona.vence ? ` hasta el ${fecha(sona.vence)}` : ''}.`
+      : sona.activa ? `La suscripción de ${ASSISTANT} venció el ${fecha(sona.vence)}. Contáctenos para renovarla.`
+      : `${ASSISTANT} no está incluida en su plan. Contáctenos para activar la suscripción mensual.`;
     ai.info = aiConfig.status;
     paintAiInfo();
     paintAiProvider();
@@ -1181,8 +1193,8 @@
     toast('Generando imagen…');
     await Promise.all([
       document.fonts.load('400 72px "Marck Script"'),
-      document.fonts.load('800 200px Outfit'),
-      document.fonts.load('500 40px Outfit')
+      document.fonts.load(`800 200px ${BRAND_FONT}`),
+      document.fonts.load(`500 40px ${BRAND_FONT}`)
     ]).catch(() => {});
 
     const W = 1080, H = 1500;
@@ -1201,10 +1213,11 @@
     ctx.stroke();
 
     const [logo, qr] = await Promise.all([
-      loadImage('assets/casona-logo.svg'),
+      loadImage('assets/logo.svg'),
       loadImage(qrDataUrl(urlFor(t), 1000))
     ]);
-    const lw = 460, lh = lw * (84 / 114);
+    const ratio = logo.naturalHeight / logo.naturalWidth || 84 / 114; // proporción del logo de cada restaurante
+    const lw = Math.min(460, 330 / ratio), lh = lw * ratio;
     ctx.drawImage(logo, (W - lw) / 2, 90, lw, lh);
 
     ctx.textAlign = 'center';
@@ -1212,11 +1225,11 @@
     ctx.font = '400 72px "Marck Script"';
     ctx.fillText('Mesa', W / 2, 520);
     ctx.fillStyle = '#f7f3ec';
-    ctx.font = '800 170px Outfit';
+    ctx.font = `800 170px ${BRAND_FONT}`;
     ctx.fillText(t.numero, W / 2, 680);
     if (t.zona) {
       ctx.fillStyle = '#a7a19a';
-      ctx.font = '500 40px Outfit';
+      ctx.font = `500 40px ${BRAND_FONT}`;
       ctx.fillText(t.zona.toUpperCase().split('').join(' '), W / 2, 745);
     }
 
@@ -1235,14 +1248,15 @@
     roundRect(ctx, sx - 10, sy - 10, s + 20, s + 20, 26); ctx.fill();
     ctx.fillStyle = '#0a0a0a';
     roundRect(ctx, sx, sy, s, s, 20); ctx.fill();
-    ctx.drawImage(logo, sx + 10, sy + 10 + (s - 20) * (1 - 84 / 114) / 2, s - 20, (s - 20) * (84 / 114));
+    const iw = (s - 20) * Math.min(1, 1 / ratio), ih = iw * ratio;
+    ctx.drawImage(logo, sx + s / 2 - iw / 2, sy + s / 2 - ih / 2, iw, ih);
 
     ctx.fillStyle = '#f7f3ec';
-    ctx.font = '600 40px Outfit';
+    ctx.font = `600 40px ${BRAND_FONT}`;
     ctx.fillText('Escanea, elige y pide por WhatsApp', W / 2, by + box + 80);
 
     const a = document.createElement('a');
-    a.download = `casona-mesa-${t.numero}.png`;
+    a.download = `${SLUG}-mesa-${t.numero}.png`;
     a.href = c.toDataURL('image/png');
     a.click();
     toast(`QR de la mesa ${t.numero} descargado`);
@@ -1252,7 +1266,7 @@
   function printTables(list) {
     $('#printArea').innerHTML = list.map(t => `
       <div class="pcard">
-        <img class="pcard__logo" src="assets/casona-logo-negro.svg" alt="">
+        <img class="pcard__logo" src="assets/logo-negro.svg" alt="">
         <span class="pcard__mesa">Mesa</span>
         <strong class="pcard__num">${esc(t.numero)}</strong>
         ${t.zona ? `<span class="pcard__zone">${esc(t.zona)}</span>` : ''}
@@ -1291,7 +1305,7 @@
     const blob = new Blob([JSON.stringify({ mesas: tables, exportado: new Date().toISOString() }, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = 'casona-mesas.json';
+    a.download = `${SLUG}-mesas.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   });

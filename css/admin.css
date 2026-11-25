@@ -1,4 +1,4 @@
-/* ===== Casona Chitagá · panel de administración ===== */
+/* ===== Menú digital · panel de administración ===== */
 code { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: .86em; background: rgba(255, 255, 255, .07); padding: 2px 6px; border-radius: 6px; word-break: break-all; }
 
 /* ----- Acceso ----- */
@@ -80,7 +80,7 @@ code { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: .86em;
 /* ----- Aviso ----- */
 .warn, .note {
   display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 18px; margin-bottom: 20px;
-  background: rgba(232, 180, 75, .08); border: 1px solid rgba(232, 180, 75, .28); color: #f1d9a6;
+  background: rgba(var(--accent-rgb), .08); border: 1px solid rgba(var(--accent-rgb), .28); color: var(--accent-soft);
 }
 .warn .icon, .note .icon { width: 24px; height: 24px; margin-top: 2px; }
 .warn p { color: rgba(241, 217, 166, .8); font-size: .9rem; margin-top: 4px; }
@@ -122,7 +122,7 @@ code { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: .86em;
 .tcard__num { font-size: clamp(2rem, 8vw, 2.4rem); font-weight: 800; letter-spacing: -.04em; line-height: 1; }
 .tcard__qr { grid-area: qr; align-self: start; position: relative; background: #fff; border-radius: 14px; padding: 8px; aspect-ratio: 1; display: grid; place-items: center; cursor: zoom-in; overflow: hidden; }
 .tcard__qr img { width: 100%; height: 100%; image-rendering: pixelated; transition: transform .4s var(--ease); }
-.tcard__qr-logo { position: absolute; width: 22%; aspect-ratio: 1; border-radius: 12px; background: #0a0a0a url('../assets/casona-logo.svg') center / 82% no-repeat; box-shadow: 0 0 0 5px #fff; }
+.tcard__qr-logo { position: absolute; width: 22%; aspect-ratio: 1; border-radius: 12px; background: #0a0a0a url('../assets/logo.svg') center / 82% no-repeat; box-shadow: 0 0 0 5px #fff; }
 .tcard__meta { grid-area: meta; align-self: end; display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--muted); font-size: .86rem; }
 .tcard__meta span { display: inline-flex; align-items: center; gap: 6px; }
 .tcard__meta .icon { width: 17px; height: 17px; }
@@ -188,11 +188,11 @@ code { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: .86em;
 .mrow__img { grid-area: img; position: relative; width: 56px; height: 56px; border-radius: 14px; overflow: hidden; background: var(--surface-2); transition: filter .3s, opacity .3s; }
 .mrow__img img { width: 100%; height: 100%; object-fit: cover; }
 .mrow__img.is-empty::before, .photo-field__thumb.is-empty::before, .photo-field__thumb.is-broken::before {
-  content: ''; position: absolute; inset: 22%; background: url('../assets/casona-logo.svg') center / contain no-repeat; opacity: .45;
+  content: ''; position: absolute; inset: 22%; background: url('../assets/logo.svg') center / contain no-repeat; opacity: .45;
 }
 .mrow__body { grid-area: body; min-width: 0; }
 .mrow__name { font-weight: 650; line-height: 1.25; overflow-wrap: anywhere; }
-.mrow__star { display: inline-flex; vertical-align: -2px; color: #e8b44b; }
+.mrow__star { display: inline-flex; vertical-align: -2px; color: var(--accent); }
 .mrow__star .icon { width: 15px; height: 15px; fill: currentColor; }
 .mrow__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; color: var(--muted); font-size: .9rem; }
 .mrow__meta strong { color: var(--text); font-weight: 700; }
@@ -231,7 +231,7 @@ code { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: .86em;
 .photo-field__gen { grid-column: 1 / -1; justify-self: start; }
 .photo-field__thumb.is-busy::after {
   content: ''; position: absolute; inset: 0;
-  background: linear-gradient(110deg, transparent 30%, rgba(232, 180, 75, .35) 50%, transparent 70%) 0 0 / 250% 100%;
+  background: linear-gradient(110deg, transparent 30%, rgba(var(--accent-rgb), .35) 50%, transparent 70%) 0 0 / 250% 100%;
   animation: photoShimmer 1.2s linear infinite;
 }
 @keyframes photoShimmer { from { background-position: 100% 0; } to { background-position: -150% 0; } }
@@ -241,10 +241,10 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 /* ----- Asistente de IA ----- */
 .ai-box {
   position: relative; display: grid; gap: 10px; padding: 14px; border-radius: 20px; clip-path: inset(0 round 20px);
-  background: linear-gradient(135deg, rgba(232, 180, 75, .1), rgba(255, 255, 255, .02) 60%); border: 1px solid rgba(232, 180, 75, .3);
+  background: linear-gradient(135deg, rgba(var(--accent-rgb), .1), rgba(255, 255, 255, .02) 60%); border: 1px solid rgba(var(--accent-rgb), .3);
 }
 .ai-box__head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.ai-box__head .icon { width: 20px; height: 20px; color: #e8b44b; }
+.ai-box__head .icon { width: 20px; height: 20px; color: var(--accent); }
 .ai-box__by { margin-left: auto; font-size: .74rem; color: var(--dim); }
 .ai-box__input { position: relative; }
 .ai-box__input .input { min-height: 92px; padding-right: 64px; resize: none; background: rgba(10, 10, 10, .6); }
@@ -263,12 +263,12 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 #aiStatus[data-kind="ok"] { color: var(--wa); }
 .ai-box.is-busy::after {
   content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
-  background: linear-gradient(90deg, transparent, #e8b44b, transparent); animation: aiScan 1.1s linear infinite;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent); animation: aiScan 1.1s linear infinite;
 }
 @keyframes aiScan { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
 .ai-box.is-busy #aiGo { opacity: .6; }
 .input.is-filled { animation: aiFill 1.2s var(--ease-out) backwards; animation-delay: calc(var(--d, 0) * 70ms); }
-@keyframes aiFill { 0% { border-color: #e8b44b; box-shadow: 0 0 0 4px rgba(232, 180, 75, .25); } 100% { border-color: var(--line-2); box-shadow: none; } }
+@keyframes aiFill { 0% { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(var(--accent-rgb), .25); } 100% { border-color: var(--line-2); box-shadow: none; } }
 .ai-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--wa); margin-right: 4px; vertical-align: 1px; }
 .ai-dot--off { background: var(--dim); }
 /* Ajustes de IA */
@@ -281,11 +281,11 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 #aiModelHint[data-kind="error"] { color: var(--danger); }
 .sona-plan { display: block; margin-top: 4px; }
 .sona-plan[data-kind="ok"] { color: var(--wa); }
-.sona-plan[data-kind="off"] { color: #e8b44b; }
+.sona-plan[data-kind="off"] { color: var(--accent); }
 .check input:disabled + span { opacity: .75; }
 .ai-sub { display: grid; gap: 14px; padding-top: 18px; border-top: 1px solid var(--line); }
 .ai-sub__title { display: flex; align-items: center; gap: 8px; font-size: 1rem; font-weight: 700; }
-.ai-sub__title .icon { width: 18px; height: 18px; color: #e8b44b; }
+.ai-sub__title .icon { width: 18px; height: 18px; color: var(--accent); }
 .ai-test { padding: 12px 14px; border-radius: 14px; font-size: .9rem; background: rgba(255, 255, 255, .04); border: 1px solid var(--line); color: var(--muted); overflow-wrap: anywhere; }
 .ai-test[data-kind="ok"] { color: var(--wa); border-color: rgba(37, 211, 102, .35); background: rgba(37, 211, 102, .06); }
 .ai-test[data-kind="error"] { color: var(--danger); border-color: rgba(255, 107, 94, .35); background: rgba(255, 107, 94, .06); }
@@ -340,10 +340,10 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 
 /* ----- Suscripción de Sona ----- */
 #sonaPanel .panel__title { display: flex; align-items: center; gap: 8px; }
-#sonaPanel .panel__title .icon { width: 20px; height: 20px; color: #e8b44b; }
+#sonaPanel .panel__title .icon { width: 20px; height: 20px; color: var(--accent); }
 .sona-status { padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255, 255, 255, .03); }
 .sona-status[data-kind="ok"] { border-color: rgba(37, 211, 102, .35); background: rgba(37, 211, 102, .06); }
-.sona-status[data-kind="warn"] { border-color: rgba(232, 180, 75, .45); background: rgba(232, 180, 75, .08); }
+.sona-status[data-kind="warn"] { border-color: rgba(var(--accent-rgb), .45); background: rgba(var(--accent-rgb), .08); }
 .sona-status[data-kind="off"] { color: var(--muted); }
 .sona-dev summary { cursor: pointer; color: var(--muted); font-size: .9rem; min-height: 44px; display: flex; align-items: center; }
 .sona-dev[open] summary { color: var(--text); }

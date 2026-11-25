@@ -3,6 +3,22 @@
 Todos los cambios importantes de este proyecto se documentan aquí.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 
+## [Sin publicar]
+
+### Añadido
+- Comando `npm run nuevo-restaurante` para crear la web de otro restaurante con su nombre, logo, carta, fotos y color, manteniendo el mismo diseño.
+- La marca queda separada del código: `js/config.js` (nombre, ciudad, tipo de comida, lema, asistente), `css/marca.css` (color) y logos con nombres genéricos (`assets/logo*.svg`).
+- Formato de carta en JSON en español (`scripts/menu-ejemplo.json`).
+
+### Cambiado
+- El color de acento ahora es un conjunto de variables CSS (`--accent`, `--accent-rgb`…) en lugar de estar escrito en cada regla.
+- Los textos del inicio, el nombre del asistente y las instrucciones de la IA salen de `js/config.js`.
+- La franja animada usa los nombres de las categorías de la carta.
+- La tarjeta PNG del QR respeta la proporción del logo de cada restaurante.
+
+### Corregido
+- El logo de Casona: techos, chimenea, puerta y ventanas redibujados rectos.
+
 ## [0.1.0] - 2026-10-22
 
 Primera versión del prototipo.

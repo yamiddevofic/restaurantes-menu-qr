@@ -7,11 +7,11 @@ import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { AiError, configView, devKeyOk, setSona, sonaLicense, draftProduct, generateImage, listModels, publicInfo, assistant, saveConfig, testConnection, testImg, testStt, transcribe } from './ia.mjs';
+import { AiError, siteConfig, configView, devKeyOk, setSona, sonaLicense, draftProduct, generateImage, listModels, publicInfo, assistant, saveConfig, testConnection, testImg, testStt, transcribe } from './ia.mjs';
 
 const ROOT = fileURLToPath(new URL('.', import.meta.url));
 const PORT = Number(process.env.PORT) || 5188;
-const PRIVATE = /^(node_modules|\.env|\.claude|\.git|server\.mjs|ia\.mjs|ia-config\.json|licencia\.json|sona\.mjs|package(-lock)?\.json)/;
+const PRIVATE = /^(node_modules|scripts|\.env|\.claude|\.git|server\.mjs|ia\.mjs|ia-config\.json|licencia\.json|sona\.mjs|package(-lock)?\.json)/;
 
 // PIN del panel, comprobado aquí (no solo en el navegador) para que nadie más en la red
 // pueda cambiar las claves o gastar créditos. Por defecto, el mismo de js/config.js.
@@ -179,6 +179,6 @@ createServer((req, res) => {
   serveStatic(req, res);
 }).listen(PORT, () => {
   const info = publicInfo();
-  console.log(`Casona Chitagá en http://localhost:${PORT}`);
+  console.log(`${siteConfig().nombre} en http://localhost:${PORT}`);
   console.log(info.enabled ? `IA: ${info.label} · ${info.model}` : `IA desactivada: ${info.problem}`);
 });

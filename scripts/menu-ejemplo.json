@@ -1,0 +1,39 @@
+{
+  "portada": "portada.jpg",
+  "categorias": [
+    {
+      "nombre": "Platos fuertes",
+      "descripcion": "Preparados al momento con ingredientes frescos.",
+      "productos": [
+        {
+          "nombre": "Bandeja de la casa",
+          "precio": 28000,
+          "descripcion": "Carne asada, arroz, frijoles, huevo, plátano maduro y arepa.",
+          "foto": "bandeja.jpg",
+          "etiquetas": ["Más pedida"],
+          "favorito": true
+        },
+        {
+          "nombre": "Pechuga a la plancha",
+          "precio": 24000,
+          "descripcion": "Con ensalada fresca y papas a la francesa.",
+          "foto": "pechuga.jpg",
+          "etiquetas": []
+        }
+      ]
+    },
+    {
+      "nombre": "Bebidas",
+      "descripcion": "Frías y naturales.",
+      "productos": [
+        {
+          "nombre": "Jugo natural",
+          "precio": 7000,
+          "descripcion": "Mora, lulo o maracuyá. En agua o en leche.",
+          "foto": "https://images.unsplash.com/photo-1600271886742-f049cd451bba?auto=format&fit=crop&w=720&q=70",
+          "etiquetas": ["Natural"]
+        }
+      ]
+    }
+  ]
+}

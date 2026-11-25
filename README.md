@@ -74,6 +74,35 @@ curl -X POST localhost:8000/v1/models/Systran/faster-whisper-small
 ### Fotos con IA
 En **Ajustes → Fotos con IA**: Together AI (FLUX.1 schnell, el más económico), OpenRouter, OpenAI u otro compatible. Se pide la calidad más baja que se ve bien y la foto se reduce a 800 px en WebP antes de guardarse en `assets/platos/`.
 
+## Crear la web de otro restaurante
+
+Con un comando se crea una copia con su propia marca y el mismo diseño, panel, servidor y Sona:
+
+```bash
+npm run nuevo-restaurante
+```
+
+Pregunta los datos uno por uno, o se le pasan como opciones:
+
+```bash
+npm run nuevo-restaurante -- --nombre "La Esquina" --color "#d9534f" --logo ~/logo.svg --menu ~/menu.json --fotos ~/fotos --carpeta ../la-esquina
+```
+
+| Opción | Qué es |
+|---|---|
+| `--nombre` | Nombre del restaurante (obligatorio) |
+| `--carpeta` | Dónde se crea (por defecto `../nombre-del-restaurante`; nunca sobrescribe una carpeta con archivos) |
+| `--color` | Color principal en `#RRGGBB`; de él sale toda la paleta de acento |
+| `--logo` | Logo para fondos oscuros (SVG, PNG o JPG). Sin logo, se usa el nombre como logotipo |
+| `--fuente` | Letra de la interfaz, por su nombre en Google Fonts (por defecto Outfit) |
+| `--logo-negro`, `--icono` | Versión para impresión y el ícono cuadrado (si faltan, se generan a partir del logo) |
+| `--menu`, `--fotos`, `--portada` | Carta en JSON ([formato de ejemplo](scripts/menu-ejemplo.json)), carpeta de fotos y foto del inicio |
+| `--ciudad`, `--region`, `--tipo`, `--lema`, `--lema-script`, `--descripcion` | Textos del inicio y datos que usa el asistente |
+| `--whatsapp`, `--asistente`, `--puerto` | WhatsApp de pedidos, nombre del asistente (por defecto Sona) y puerto del servidor |
+
+La copia recibe un PIN propio y su propio `.env` con el puerto. Lo que cambia de un restaurante a otro vive solo en:
+`js/config.js` (datos y textos), `js/menu-data.js` (carta), `css/marca.css` (color), `assets/logo.svg`, `assets/logo-negro.svg`, `assets/logo-cuadrado.svg` (logos) y `assets/platos/` (fotos).
+
 ## Suscripción de Sona
 
 La controla el desarrollador. El restaurante ve el estado en Ajustes, pero no puede activarla con el PIN.
@@ -97,8 +126,10 @@ admin.html        Panel de administración
 server.mjs        Servidor: sitio estático, API de IA, PIN y límites
 ia.mjs            Proveedores de IA, Sona, voz, imágenes y licencia
 sona.mjs          Comandos de la suscripción (npm run sona)
-js/config.js      Datos del restaurante
-js/menu-data.js   Carta inicial
+js/config.js      Datos y textos del restaurante (marca)
+js/menu-data.js   Carta inicial (marca)
+css/marca.css     Color principal (marca)
+scripts/          Comando para crear la web de otro restaurante
 js/store.js       Persistencia del prototipo y textos de ayuda por categoría
 js/menu.js        Lógica del menú y del asistente para clientes
 js/admin.js       Lógica del panel

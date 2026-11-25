@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "start": "node --env-file-if-exists=.env server.mjs",
-    "sona": "node sona.mjs"
+    "sona": "node sona.mjs",
+    "nuevo-restaurante": "node scripts/nuevo-restaurante.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.1.0",

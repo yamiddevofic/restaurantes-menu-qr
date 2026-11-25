@@ -1,4 +1,4 @@
-/* ===== Casona Chitagá · base compartida (menú + admin) ===== */
+/* ===== Menú digital · base compartida (menú + admin) ===== */
 :root {
   --bg: #0a0a0a;
   --bg-2: #101010;
@@ -13,6 +13,13 @@
   --wa: #25d366;
   --wa-ink: #032b13;
   --danger: #ff6b5e;
+  /* Color de la marca (lo redefine css/marca.css de cada restaurante) */
+  --accent: #e8b44b;
+  --accent-rgb: 232, 180, 75;
+  --accent-soft: #f1d9a6;
+  --accent-hi: #f3c86a;
+  --accent-lo: #e0a63a;
+  --accent-ink: #1a1205;
   --radius: 22px;
   --radius-sm: 14px;
   --font: 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif;

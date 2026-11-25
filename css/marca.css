@@ -1,0 +1,10 @@
+/* Marca de este restaurante: color principal de la web.
+   Lo genera `npm run nuevo-restaurante`; el resto del estilo es común a todos. */
+:root {
+  --accent: #e8b44b;
+  --accent-rgb: 232, 180, 75;
+  --accent-soft: #f1d9a6;
+  --accent-hi: #f3c86a;
+  --accent-lo: #e0a63a;
+  --accent-ink: #1a1205;
+}
